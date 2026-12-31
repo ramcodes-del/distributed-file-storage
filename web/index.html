@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shardbox · Distributed file storage</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+ <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 0 1 5.5.6c0 2.2-2.8 2.4-2.8 4M12 17h.01"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 15.7-5L21 9m0-5v5h-5m5 4a9 9 0 0 1-15.7 5L3 15m0 5v-5h5"/></symbol>
+ <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+ <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6 5.5a9 9 0 1 0 12 0"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 12h8m-8 4h6"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18m-16 0 1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4m-6.5 4v-4h13v4"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm1-8h16"/></symbol>
+</svg>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="#overview"><img src="/logo.svg" alt="">Shardbox</a>
+    <nav aria-label="Main">
+      <a href="#overview" id="overviewLink"><svg class="icon"><use href="#i-overview"/></svg>Overview</a>
+      <a href="#activity" id="activityLink"><svg class="icon"><use href="#i-activity"/></svg>Activity</a>
+    </nav>
+    <div class="end"><span class="environment"><i class="dot"></i><span id="environment">Connecting</span></span>
+      <button class="text" id="help"><svg class="icon"><use href="#i-help"/></svg>How it works</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="error" class="notice" role="alert" hidden></div>
+  <div id="overview">
+    <div class="titlebar">
+      <h1>Distributed file storage</h1>
+      <button class="secondary" id="repair" data-op disabled><svg class="icon"><use href="#i-refresh"/></svg>Verify &amp; repair</button>
+    </div>
+    <div class="grid">
+      <section class="network" aria-label="Storage cluster">
+        <div class="between"><h2>Cluster map</h2><span class="health" id="health">Checking nodes</span></div>
+        <div class="coordinator"><svg class="icon"><use href="#i-chip"/></svg>Coordinator</div>
+        <div class="wiring" aria-hidden="true">
+          <svg viewBox="0 0 600 48" preserveAspectRatio="none" id="links">
+            <path id="wire1" d="M300 0V8Q300 22 286 22H110Q96 22 96 36V48"/>
+            <path id="wire2" d="M300 0V48"/>
+            <path id="wire3" d="M300 0V8Q300 22 314 22H490Q504 22 504 36V48"/>
+          </svg>
+        </div>
+        <div id="nodes"></div>
+        <div class="specs">
+          <span><svg class="icon"><use href="#i-box"/></svg>256 KiB chunks</span>
+          <span><svg class="icon"><use href="#i-copy"/></svg>2 copies per chunk</span>
+        </div>
+      </section>
+      <section class="upload panel">
+        <h2>Upload files</h2>
+        <div id="drop">
+          <svg viewBox="0 0 112 76" class="art" aria-hidden="true">
+            <rect x="18" y="17" width="44" height="54" rx="6" transform="rotate(-17 40 44)" fill="#c5d7ff" stroke="#95b3ff"/>
+            <rect x="50" y="15" width="44" height="54" rx="6" transform="rotate(17 72 42)" fill="#e0eaff" stroke="#98b7ff"/>
+            <path d="M32 11Q32 5 38 5H65L80 20V61Q80 67 74 67H38Q32 67 32 61Z" fill="white" stroke="#6e95ff" stroke-width="1.5"/>
+            <path d="M65 5V15Q65 20 70 20H80" fill="#dee8ff" stroke="#6e95ff" stroke-width="1.5"/>
+            <path d="M56 52V29m-9 9 9-9 9 9" stroke="#3666ef" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 7v9m-4.5-4.5h9m84 38v7m-3.5-3.5h7M96 5v5m-2.5-2.5h5" stroke="#769cff" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <h3 id="dropTitle">Drag and drop files here</h3>
+          <p id="dropNote">Up to 64 MiB per file</p>
+          <button class="primary" id="choose" disabled data-op><svg class="icon"><use href="#i-upload"/></svg>Choose files</button>
+          <input type="file" multiple id="picker" hidden>
+        </div>
+        <button class="sample text" id="sample" disabled data-op><svg class="icon"><use href="#i-file"/></svg>Try a sample file<svg class="icon"><use href="#i-arrow"/></svg></button>
+      </section>
+    </div>
+    <div class="notice" id="warning" role="status" hidden></div>
+    <section class="panel files">
+      <div class="filehead between">
+        <div class="fileCount"><h2>Files</h2><span class="count" id="count">0</span><span id="total"></span></div>
+        <label class="search"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Search files" aria-label="Search files" id="search"></label>
+      </div>
+      <div id="filelist"></div>
+    </section>
+    <p class="pending" id="pending" hidden></p>
+  </div>
+  <div id="activity" hidden>
+    <div class="titlebar"><h1>Activity</h1><span class="muted">Last 200 events</span></div>
+    <section class="panel" id="events" aria-label="Cluster activity"></section>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="between modalHead"><h2 id="dialogTitle"></h2>
+    <button class="icon-btn" id="close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modalBody" id="dialogBody"></div>
+</dialog>
+<div id="message" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
