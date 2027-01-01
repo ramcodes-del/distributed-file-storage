@@ -98,6 +98,45 @@ class SystemTest(unittest.TestCase):
         self.assertEqual(s["pending"], 0)
         self.assertEqual([n["count"] for n in s["nodes"]], [2, 2, 2])
 
+    def test_one_surviving_node_can_serve_only_complete_files(self):
+        small = self.upload(b"one chunk", "small.txt")
+        large = self.upload(b"x" * (2 * CHUNK_SIZE + 1), "large.bin")
+        self.control(2, "stop")
+        self.control(3, "stop")
+        states = {f["id"]: f["state"] for f in self.call("status")["files"]}
+        self.assertEqual(states, {small: "At risk", large: "Unavailable"})
+        self.assertEqual(self.call("files/" + small), b"one chunk")
+        self.call("files/" + large, expected=503)
+        self.upload(b"needs two copies", expected=503)
+        self.assertEqual(self.call("repair", "POST")["written"], 0)
+
+    def test_chunk_boundaries_preserve_every_byte(self):
+        for length in (CHUNK_SIZE - 1, CHUNK_SIZE, CHUNK_SIZE + 1, 2 * CHUNK_SIZE):
+            with self.subTest(length=length):
+                data = (bytes(range(256)) * (length // 256 + 1))[:length]
+                file_id = self.upload(data)
+                chunks = self.call("status")["files"][0]["chunks"]
+                expected = [data[i:i + CHUNK_SIZE] for i in range(0, length, CHUNK_SIZE)]
+                self.assertEqual([(c["size"], c["digest"]) for c in chunks],
+                                 [(len(part), sha(part)) for part in expected])
+                self.assertEqual(self.call("files/" + file_id), data)
+
+    def test_repair_does_not_copy_corrupt_bytes(self):
+        original = b"original"
+        file_id = self.upload(original)
+        paths = [self.root / f"node-{n}" / (file_id + "-0000.blk") for n in (1, 2)]
+        for path in paths:
+            path.write_bytes(b"damaged!")
+        self.call("files/" + file_id, expected=503)
+        repair = self.call("repair", "POST")
+        self.assertEqual((repair["written"], repair["unavailable"]), (0, 1))
+        self.call("files/" + file_id, expected=503)
+        # Restore one trustworthy copy, then rebuild its peer.
+        paths[0].write_bytes(original)
+        self.assertEqual(self.call("repair", "POST")["written"], 1)
+        self.assertEqual(paths[1].read_bytes(), original)
+        self.assertEqual(self.call("files/" + file_id), original)
+
     def test_damaged_and_missing_copies(self):
         data = b"content" * 45000
         f = self.upload(data)
